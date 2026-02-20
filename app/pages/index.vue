@@ -1,10 +1,25 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, provide } from 'vue'
+import { computed, onMounted, onUnmounted, provide } from 'vue'
 import { useAudioAnalyser } from '~/composables/useAudioAnalyser'
 import { useVisualizerState } from '~/composables/useVisualizerState'
 
 const audioAnalyser = useAudioAnalyser()
 const visualizerState = useVisualizerState()
+
+const sidebarCollapsed = computed({
+  get: () => !visualizerState.controlsVisible.value,
+  set: (v) => { visualizerState.controlsVisible.value = !v }
+})
+
+defineShortcuts({
+  meta_b: {
+    handler: () => {
+      const target = document.activeElement as HTMLElement
+      if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return
+      sidebarCollapsed.value = !sidebarCollapsed.value
+    }
+  }
+})
 
 provide('audioAnalyser', audioAnalyser)
 provide('visualizerState', visualizerState)
@@ -48,15 +63,38 @@ useHead({
   <ClientOnly>
     <div class="page-wrapper">
       <a href="#controls" class="skip-link">Skip to controls</a>
-      <div class="page-root">
-        <TresCanvas
-          clear-color="#000000"
-          window-size
+      <UDashboardGroup
+        id="controls"
+        :persistent="false"
+        unit="px"
+        storage-key="music-visualizer"
+        role="region"
+        aria-label="Audio and visualizer controls"
+        class="page-root"
+      >
+        <UDashboardSidebar
+          v-model:collapsed="sidebarCollapsed"
+          collapsible
+          :default-size="380"
+          :min-size="280"
+          :max-size="480"
+          :collapsed-size="0"
+          :ui="{ root: 'border-0 min-w-0' }"
+          class="z-10 h-fit"
         >
-          <MusicVisualizerAudioVisualizer />
-        </TresCanvas>
-        <AudioControlsPanel id="controls" class="controls-overlay" />
-      </div>
+          <template #header>
+            <span class="font-semibold text-sm truncate">Music Visualizer</span>
+          </template>
+          <AudioControlsPanel v-if="!sidebarCollapsed" />
+        </UDashboardSidebar>
+        <UDashboardPanel>
+          <template #body>
+            <div class="canvas-area">
+              <MusicVisualizerCanvas />
+            </div>
+          </template>
+        </UDashboardPanel>
+      </UDashboardGroup>
     </div>
     <template #fallback>
       <div class="fallback">
@@ -91,18 +129,16 @@ useHead({
 }
 
 .page-root {
-  position: relative;
   width: 100vw;
   height: 100vh;
-  overflow: hidden;
 }
 
-.controls-overlay {
-  position: fixed;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
+.canvas-area {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
 }
 
 .fallback {

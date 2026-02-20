@@ -4,6 +4,11 @@ import type { useVisualizerState } from '~/composables/useVisualizerState'
 
 const visualizerState = inject<ReturnType<typeof useVisualizerState>>('visualizerState')!
 
+const sensitivityModel = computed({
+  get: () => visualizerState.sensitivity.value,
+  set: (v) => { visualizerState.sensitivity.value = v }
+})
+
 const sensitivityPercent = computed(() => {
   const val = visualizerState.sensitivity.value
   return Math.round((Number.isFinite(val) ? val : 0.6) * 100)
@@ -11,68 +16,42 @@ const sensitivityPercent = computed(() => {
 </script>
 
 <template>
-  <div class="slider">
-    <label for="sensitivity">Sensitivity</label>
-    <div class="slider-track">
-      <input
+  <div class="slider-field">
+    <label for="sensitivity" class="field-label">Sensitivity</label>
+    <div class="slider-row">
+      <USlider
         id="sensitivity"
-        v-model.number="visualizerState.sensitivity"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-      >
+        v-model="sensitivityModel"
+        :min="0"
+        :max="1"
+        :step="0.05"
+        :tooltip="true"
+        class="flex-1"
+      />
       <span class="slider-value">{{ sensitivityPercent }}%</span>
     </div>
   </div>
 </template>
 
 <style scoped>
-.slider {
+.slider-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-.slider label {
+.field-label {
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.5);
 }
 
-.slider-track {
+.slider-row {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.slider input[type="range"] {
-  width: 120px;
-  height: 6px;
-  -webkit-appearance: none;
-  appearance: none;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-}
-
-.slider input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #44aacc;
-  cursor: pointer;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-}
-
-.slider input[type="range"]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #44aacc;
-  cursor: pointer;
-  border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .slider-value {

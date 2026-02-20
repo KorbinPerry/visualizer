@@ -55,43 +55,45 @@ function triggerInput() {
 </script>
 
 <template>
-  <div
-    class="upload"
-    :class="{ dragging: isDragging }"
-    @drop.prevent="onDrop"
-    @dragover.prevent="onDragOver"
-    @dragleave="onDragLeave"
-    @click="triggerInput"
-  >
-    <input
-      ref="inputRef"
-      type="file"
-      accept=".mp3,.wav,.ogg,.m4a,audio/*"
-      class="upload-input"
-      @change="onInputChange"
+  <div class="upload-wrapper">
+    <div
+      class="upload-zone"
+      :class="{ dragging: isDragging }"
+      @drop.prevent="onDrop"
+      @dragover.prevent="onDragOver"
+      @dragleave="onDragLeave"
+      @click="triggerInput"
     >
-    <span class="upload-label">Choose file</span>
+      <input
+        ref="inputRef"
+        type="file"
+        accept=".mp3,.wav,.ogg,.m4a,audio/*"
+        class="upload-input"
+        @change="onInputChange"
+      >
+      <UButton
+        icon="i-lucide-upload"
+        label="Choose file"
+        color="neutral"
+        variant="outline"
+        as="span"
+      />
+    </div>
     <span v-if="errorMessage" class="upload-error">{{ errorMessage }}</span>
   </div>
 </template>
 
 <style scoped>
-.upload {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px dashed rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s;
+.upload-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.upload:hover,
-.upload.dragging {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.4);
+.upload-zone {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
 }
 
 .upload-input {
@@ -102,13 +104,8 @@ function triggerInput() {
   pointer-events: none;
 }
 
-.upload-label {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
 .upload-error {
   font-size: 12px;
-  color: #f55;
+  color: var(--ui-error);
 }
 </style>

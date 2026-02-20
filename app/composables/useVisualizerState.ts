@@ -1,42 +1,10 @@
 import { ref, computed, onMounted } from 'vue'
+import {
+  VISUALIZER_LAYERS,
+  type VisualizerLayerId,
+} from '~/config/visualizerLayers'
 
 export type ThemePreset = 'warm' | 'cool' | 'monochrome' | 'ocean'
-
-export interface VisualPreset {
-  id: string
-  name: string
-  growthSpeed: number
-  maxDepth: number
-  rotationSpeed: number
-  sensitivity: number
-}
-
-const PRESETS: VisualPreset[] = [
-  {
-    id: 'calm',
-    name: 'Calm',
-    growthSpeed: 0.8,
-    maxDepth: 6,
-    rotationSpeed: 0.015,
-    sensitivity: 0.3
-  },
-  {
-    id: 'balanced',
-    name: 'Balanced',
-    growthSpeed: 1,
-    maxDepth: 7,
-    rotationSpeed: 0.025,
-    sensitivity: 0.6
-  },
-  {
-    id: 'intense',
-    name: 'Intense',
-    growthSpeed: 1.5,
-    maxDepth: 8,
-    rotationSpeed: 0.04,
-    sensitivity: 1
-  }
-]
 
 const THEME_COLORS: Record<ThemePreset, { line: number; bg: string; swatch: string }> = {
   warm:       { line: 0xff5500, bg: '#140300', swatch: '#ff5500' },
@@ -48,9 +16,12 @@ const THEME_COLORS: Record<ThemePreset, { line: number; bg: string; swatch: stri
 export function useVisualizerState() {
   const sensitivity = ref(0.6)
   const theme = ref<ThemePreset>('ocean')
-  const activePresetId = ref('balanced')
   const controlsVisible = ref(true)
   const prefersReducedMotion = ref(false)
+
+  const enabledLayerIds = ref<Set<VisualizerLayerId>>(
+    new Set(VISUALIZER_LAYERS.filter((l) => l.defaultEnabled).map((l) => l.id))
+  )
 
   onMounted(() => {
     if (typeof window !== 'undefined') {
@@ -62,35 +33,34 @@ export function useVisualizerState() {
     }
   })
 
-  const activePreset = computed(() =>
-    PRESETS.find((p) => p.id === activePresetId.value) ?? PRESETS[1]
-  )
-
   const themeColors = computed(() => THEME_COLORS[theme.value])
-
-  function applyPreset(presetId: string): void {
-    const preset = PRESETS.find((p) => p.id === presetId)
-    if (preset) {
-      activePresetId.value = presetId
-      sensitivity.value = preset.sensitivity
-    }
-  }
 
   function setTheme(id: ThemePreset): void {
     theme.value = id
   }
 
+  function isLayerEnabled(id: VisualizerLayerId): boolean {
+    return enabledLayerIds.value.has(id)
+  }
+
+  function toggleLayer(id: VisualizerLayerId): void {
+    const next = new Set(enabledLayerIds.value)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    enabledLayerIds.value = next
+  }
+
   return {
     sensitivity,
     theme,
-    activePresetId,
-    activePreset,
     controlsVisible,
     themeColors,
     prefersReducedMotion,
-    presets: PRESETS,
     themeOptions: Object.keys(THEME_COLORS) as ThemePreset[],
-    applyPreset,
-    setTheme
+    setTheme,
+    enabledLayerIds,
+    isLayerEnabled,
+    toggleLayer,
+    layers: VISUALIZER_LAYERS,
   }
 }
